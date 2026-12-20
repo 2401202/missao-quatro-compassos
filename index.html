@@ -11,6 +11,11 @@
 header{background:var(--dark);color:white;padding:2rem 0 2.8rem;border-bottom:5px solid var(--lime)}.hero{display:grid;grid-template-columns:1fr minmax(9rem,26%);align-items:end;gap:1.6rem}.kicker{color:#d8f493;font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:.81rem;margin-bottom:.75rem}.subtitle{color:#e0eae4;margin-top:.7rem;max-width:48ch}.keys{display:flex;height:7.8rem;position:relative;transform:rotate(-7deg);margin:0 .7rem .7rem 0}.keys i{background:#e5efdf;border:2px solid var(--dark);width:14.29%;border-radius:0 0 .45rem .45rem}.keys b{position:absolute;background:var(--dark);width:9%;height:62%;border:1px solid #aebfb2;border-radius:0 0 .22rem .22rem}.keys b:nth-of-type(1){left:10%}.keys b:nth-of-type(2){left:24%}.keys b:nth-of-type(3){left:53%}.keys b:nth-of-type(4){left:67%}.keys b:nth-of-type(5){left:81%}
 main{padding-top:1.45rem!important;padding-bottom:2rem!important}.progress{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:0 0 1rem}.progress li{padding:.32rem .15rem;border-bottom:3px solid var(--line);text-align:center;font-size:.875rem;color:var(--muted)}.progress li[aria-current]{font-weight:750;border-color:var(--accent);color:var(--accent)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,4vw,2.5rem);box-shadow:0 .8rem 2rem #14392a09}.panel>p,.panel>div,.panel>details,.panel>ol,.panel>fieldset,.panel>blockquote{margin-top:1rem}.eyebrow{font-weight:750;color:var(--accent);text-transform:uppercase;font-size:.84rem;letter-spacing:.09em;margin-bottom:.5rem}.lead{color:var(--muted);max-width:68ch}.row{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}.choice,.secondary,.primary{min-height:44px;border-radius:.65rem;border:1px solid var(--line);padding:.65rem .95rem;text-align:left;background:#f8fbf8;color:var(--ink);font-weight:650}.choice{padding:1rem}.choice:hover,.secondary:hover{background:#e8f4e8;border-color:var(--accent)}.choice strong,.choice span{display:block}.choice strong{font-family:Georgia,serif;font-size:1.45rem}.choice span{margin-top:.25rem;font-weight:400}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{background:#103d2b}.notice,blockquote{background:#edf5e6;border-left:4px solid var(--accent);padding:.8rem 1rem;border-radius:.2rem .55rem .55rem .2rem;margin-left:0;margin-right:0}.caution{background:#fff3d4;border-color:#946000}.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}.bar{background:#f2f6f1;border:1px solid var(--line);padding:.6rem;border-radius:.55rem;text-align:center}.bar b,.bar span{display:block}.bar b{font-size:.875rem;color:var(--muted)}.bar span{font-weight:650}.bar.is-playing{outline:3px solid var(--accent);outline-offset:1px;background:var(--lime)}.steps{padding-left:1.4rem}.steps li+li{margin-top:.4rem}summary{cursor:pointer;font-weight:700;width:fit-content}details p{margin-top:.5rem}fieldset{border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1rem}legend{font-weight:700;padding:0 .35rem}label{display:flex;align-items:flex-start;gap:.6rem;min-height:44px;padding:.4rem 0}input{width:1.15rem;height:1.15rem;margin:.23rem 0 0;accent-color:var(--accent)}footer{border-top:1px solid var(--line);color:var(--muted);padding:1.3rem 0}.status{min-height:1.6em;color:var(--muted);margin-top:.25rem!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.skip{position:absolute;left:1rem;top:1rem;padding:.5rem;background:white;transform:translateY(-200%);z-index:5}.skip:focus{transform:none}
 @media(max-width:620px){.hero{grid-template-columns:1fr 5.3rem;gap:.4rem}.keys{height:3.3rem;margin:0 .2rem .3rem 0}.choices,.choices.two{grid-template-columns:1fr}.bars{grid-template-columns:repeat(2,minmax(0,1fr))}.progress li{font-size:.8rem}header{padding:1.4rem 0 1.8rem}}@media print{header{background:white;color:black;border-bottom:1px solid}.kicker,.subtitle{color:black}button,.keys,.progress{display:none}.panel{box-shadow:none}}
+.staff-frame{margin-top:.7rem;padding:.45rem;background:white;border:1px solid var(--line);border-radius:.6rem;color:#172522}
+.staff-frame svg{display:block;width:100%;height:auto}.staff-frame .staff-narrow{display:none}
+.staff-frame .bar .highlight{fill:transparent}.staff-frame .bar.is-playing{outline:0}.staff-frame .bar.is-playing .highlight{fill:#e2f2c8}
+.note-support{margin-top:.7rem}.note-support ol{margin:.4rem 0 0;padding-left:1.55rem}
+@media(max-width:620px){.staff-frame .staff-wide{display:none}.staff-frame .staff-narrow{display:block}}
 </style>
 </head>
 <body>
@@ -51,15 +56,45 @@ async function play(){
       o.type="triangle";o.frequency.value=440*2**((midi-69)/12);
       g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.12,start+.025);g.gain.exponentialRampToValueAtTime(.001,start+.86);
       o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+.9);
-      if(i%4===0)timers.push(setTimeout(()=>{if(run!==audioRun)return;document.querySelectorAll(".bar").forEach((el,j)=>el.classList.toggle("is-playing",j===i/4));},50+i*1000));
+      if(i%4===0)timers.push(setTimeout(()=>{if(run!==audioRun)return;document.querySelectorAll("[data-score-bar]").forEach(el=>el.classList.toggle("is-playing",Number(el.dataset.scoreBar)===i/4));},50+i*1000));
     });timers.push(setTimeout(()=>{if(run===audioRun){stopAudio();status("Demonstração terminada.");}},16100));
-  }catch{if(run===audioRun){stopAudio();status("Não foi possível reproduzir. A sequência completa está escrita acima.");}}
+  }catch{if(run===audioRun){stopAudio();status("Não foi possível reproduzir. Consulta a pauta ou abre o apoio com os nomes das notas.");}}
 }
 const button=(label,action,style="primary")=>`<button type="button" class="${style}" data-action="${action}">${label}</button>`;
-function score(){
-  return `<details open><summary>Excerto de referência: «Pequena mensagem»</summary>
+// Clave de sol: contorno do glifo de Noto Music, sem necessidade de instalar a fonte.
+const clefPath="M314 801Q300 854 291.0 906.0Q282 958 282 1012Q282 1059 288.5 1100.5Q295 1142 307 1177Q320 1217 341.0 1252.5Q362 1288 385.5 1311.0Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524.0 1156.0Q534 1106 534 1049Q534 978 515.0 907.5Q496 837 459.5 775.0Q423 713 372 666L407 498Q422 500 432.0 501.0Q442 502 447 502Q508 502 556.0 467.5Q604 433 632.5 377.0Q661 321 661 254Q661 177 621.5 115.5Q582 54 503 25Q508 8 532 -117Q538 -147 541.0 -164.5Q544 -182 545.0 -195.0Q546 -208 546 -225Q546 -275 521.5 -314.5Q497 -354 455.5 -376.0Q414 -398 363 -398Q311 -398 271.0 -378.5Q231 -359 208.0 -324.5Q185 -290 185 -245Q185 -197 211.5 -165.0Q238 -133 287 -133Q329 -133 355.5 -163.5Q382 -194 382 -236Q382 -272 357.0 -299.0Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472.0 -320.0Q511 -275 511 -205Q511 -188 507.0 -159.5Q503 -131 493 -91Q483 -51 477.5 -25.0Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96.0 184.0Q50 266 50 361Q50 451 91 530Q132 609 192.5 675.0Q253 741 314 801ZM341 826Q364 838 390.0 870.5Q416 903 440.0 945.0Q464 987 479.0 1029.5Q494 1072 494 1106Q494 1142 483.0 1163.0Q472 1184 445 1184Q421 1184 398.5 1162.0Q376 1140 358.5 1103.5Q341 1067 331.0 1022.0Q321 977 321 930Q321 898 327.5 872.0Q334 846 341 826ZM398 379Q371 373 347.0 353.5Q323 334 308.5 306.5Q294 279 294 248Q294 223 307.0 196.5Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 301.5 151.0Q271 176 253.5 211.5Q236 247 236 287Q236 330 253.5 370.0Q271 410 302.5 442.0Q334 474 374 490L345 641Q229 547 174.5 456.5Q120 366 120 277Q120 212 154.0 156.0Q188 100 247.0 65.5Q306 31 380 31Q400 31 420.5 35.0Q441 39 464 45ZM495 55Q593 97 593 227Q593 270 571.0 305.5Q549 341 512.0 362.0Q475 383 429 383Z";
+function staff(start,count,klass){
+  const first=start===0, lead=first?79:53, measure=128, end=lead+measure*count;
+  const pitchY={60:86,62:80,64:74,65:68,67:62};
+  const line=(x1,y1,x2,y2,weight=1)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="${weight}"/>`;
+  const system=bars.slice(start,start+count).map((bar,i)=>{
+    const x0=lead+i*measure;
+    return `<g class="bar" data-score-bar="${start+i}">
+      <rect class="highlight" x="${x0}" y="3" width="${measure}" height="95" rx="4"/>
+      ${[26,38,50,62,74].map(y=>line(x0,y,x0+measure,y)).join("")}
+      ${bar.map(([,finger,pitch],j)=>{
+        const x=x0+16+j*30,y=pitchY[pitch];
+        return `<text x="${x}" y="16" text-anchor="middle" font-size="12" font-weight="650">${finger}</text>
+          ${pitch===60?line(x-11,y,x+11,y,1.3):""}
+          <ellipse cx="${x}" cy="${y}" rx="7" ry="4.6" transform="rotate(-18 ${x} ${y})"/>
+          ${line(x+6,y-1,x+6,y-35,1.45)}`;
+      }).join("")}
+      ${start+i===3?line(x0+measure-5,26,x0+measure-5,74,1.15):""}
+      ${line(x0+measure,26,x0+measure,74,start+i===3?3.5:1.15)}
+    </g>`;
+  }).join("");
+  return `<svg class="${klass}" viewBox="0 0 ${end+7} 103" aria-hidden="true" focusable="false" fill="currentColor">
+    ${[26,38,50,62,74].map(y=>line(6,y,lead,y)).join("")}
+    ${line(6,26,6,74)}
+    <path d="${clefPath}" transform="translate(9 74) scale(.046 -.046)"/>
+    ${first?`<g font-family="Georgia,serif" text-anchor="middle" font-weight="bold" font-size="25"><text x="54" y="49">4</text><text x="54" y="74">4</text></g>`:""}
+    ${system}</svg>`;
+}
+function score(open=true){
+  return `<details${open?" open":""}><summary>Excerto de referência: «Pequena mensagem»</summary>
     <p>Mão direita na posição de Dó: polegar no Dó central, indicador no Ré, dedo médio no Mi, anelar no Fá e mínimo no Sol. Cada nota dura um batimento, em 4/4.</p>
-    <div class="bars">${bars.map((bar,i)=>`<div class="bar"><b>Compasso ${i+1}</b><span>${bar.map(([note,f])=>`${note} (${f})`).join(" · ")}</span></div>`).join("")}</div>
+    <div class="staff-frame">${staff(0,4,"staff-wide")}${staff(0,2,"staff-narrow")}${staff(2,2,"staff-narrow")}</div>
+    <details class="note-support"><summary>Consultar nomes das notas e dedilhação</summary><ol>${bars.map((bar,i)=>`<li><strong>Compasso ${i+1}:</strong> ${bar.map(([note,f])=>`${note} (dedo ${f})`).join(" · ")}</li>`).join("")}</ol></details>
     <div class="row" style="margin-top:.65rem">${button("Ouvir o excerto","play","secondary")} ${button("Parar áudio","stop","secondary")}</div><p class="status" id="audioStatus" role="status"></p></details>`;
 }
 function heading(k,title){return `<p class="eyebrow">${k}</p><h2 tabindex="-1" id="heading">${title}</h2>`}
@@ -75,6 +110,7 @@ function render(focus=true){
     panel.innerHTML=heading("Ajustar",c.title)+`<p class="lead">Trabalha apenas a dificuldade que escolheste. Se precisares, repete sem pressa.</p><ol class="steps">${c.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`+score()+`<div class="row">${button("Voltar a tocar os quatro compassos","assess")}${button("Escolher outra pista","mission","secondary")}</div>`;
   }
   if(state.step===3)panel.innerHTML=heading("Verificar","O que mudou na tua execução?")+`<p>Toca os quatro compassos duas vezes, ao mesmo andamento de estudo. Compara com a primeira tentativa. Assinala apenas o que conseguiste nas <strong>duas</strong> execuções.</p>
+    ${score(false)}
     <fieldset><legend>A minha autoavaliação</legend><label><input type="checkbox" id="pulse"${state.checks[0]?" checked":""}> Mantive a pulsação regular.</label><label><input type="checkbox" id="flow"${state.checks[1]?" checked":""}> Toquei os quatro compassos sem parar.</label></fieldset>
     <p class="lead">Se ainda não conseguiste nenhum dos dois, deixa as caixas em branco. A app não ouve o piano: o próximo passo parte do que observaste.</p><div class="row">${button("Ver o meu próximo passo","result")}${button("Rever a pista","clue","secondary")}</div>`;
   if(state.step===4){
