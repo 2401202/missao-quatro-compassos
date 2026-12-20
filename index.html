@@ -15,6 +15,7 @@ main{padding-top:1.45rem!important;padding-bottom:2rem!important}.progress{list-
 .staff-frame svg{display:block;width:100%;height:auto}.staff-frame .staff-narrow{display:none}
 .staff-frame .bar .highlight{fill:transparent}.staff-frame .bar.is-playing{outline:0}.staff-frame .bar.is-playing .highlight{fill:#e2f2c8}
 .note-support{margin-top:.7rem}.note-support ol{margin:.4rem 0 0;padding-left:1.55rem}
+.key-guide{margin:.8rem 0;padding:.75rem;border:1px solid var(--line);border-radius:.65rem;background:#f8fbf8}.key-guide svg{display:block;width:100%;max-width:37rem;height:auto;margin:.65rem auto 0}.key-guide text{font-family:system-ui,sans-serif}.guide-target .guide-white{fill:#fff}.guide-target.is-playing .guide-white{fill:#d8f493;stroke:#17583f;stroke-width:3}.guide-target.is-playing .guide-note,.staff-frame .note.is-playing{fill:#17583f;stroke:#17583f;stroke-width:1.6}
 @media(max-width:620px){.staff-frame .staff-wide{display:none}.staff-frame .staff-narrow{display:block}}
 </style>
 </head>
@@ -56,7 +57,13 @@ async function play(){
       o.type="triangle";o.frequency.value=440*2**((midi-69)/12);
       g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.12,start+.025);g.gain.exponentialRampToValueAtTime(.001,start+.86);
       o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+.9);
-      if(i%4===0)timers.push(setTimeout(()=>{if(run!==audioRun)return;document.querySelectorAll("[data-score-bar]").forEach(el=>el.classList.toggle("is-playing",Number(el.dataset.scoreBar)===i/4));},50+i*1000));
+      timers.push(setTimeout(()=>{
+        if(run!==audioRun)return;
+        const highlight=(attribute,key,value)=>document.querySelectorAll(attribute).forEach(el=>el.classList.toggle("is-playing",Number(el.dataset[key])===value));
+        highlight("[data-score-bar]","scoreBar",Math.floor(i/4));
+        highlight("[data-score-note]","scoreNote",i);
+        highlight("[data-guide-pitch]","guidePitch",midi);
+      },50+i*1000));
     });timers.push(setTimeout(()=>{if(run===audioRun){stopAudio();status("Demonstração terminada.");}},16100));
   }catch{if(run===audioRun){stopAudio();status("Não foi possível reproduzir. Consulta a pauta ou abre o apoio com os nomes das notas.");}}
 }
@@ -74,10 +81,10 @@ function staff(start,count,klass){
       ${[26,38,50,62,74].map(y=>line(x0,y,x0+measure,y)).join("")}
       ${bar.map(([,finger,pitch],j)=>{
         const x=x0+16+j*30,y=pitchY[pitch];
-        return `<text x="${x}" y="16" text-anchor="middle" font-size="12" font-weight="650">${finger}</text>
+        return `<g class="note" data-score-note="${(start+i)*4+j}"><text x="${x}" y="16" text-anchor="middle" font-size="12" font-weight="650">${finger}</text>
           ${pitch===60?line(x-11,y,x+11,y,1.3):""}
           <ellipse cx="${x}" cy="${y}" rx="7" ry="4.6" transform="rotate(-18 ${x} ${y})"/>
-          ${line(x+6,y-1,x+6,y-35,1.45)}`;
+          ${line(x+6,y-1,x+6,y-35,1.45)}</g>`;
       }).join("")}
       ${start+i===3?line(x0+measure-5,26,x0+measure-5,74,1.15):""}
       ${line(x0+measure,26,x0+measure,74,start+i===3?3.5:1.15)}
@@ -90,9 +97,35 @@ function staff(start,count,klass){
     ${first?`<g font-family="Georgia,serif" text-anchor="middle" font-weight="bold" font-size="25"><text x="54" y="49">4</text><text x="54" y="74">4</text></g>`:""}
     ${system}</svg>`;
 }
-function score(open=true){
+function keyboardGuide(open){
+  const keys=[null,["Dó",1,60,78],["Ré",2,62,73],["Mi",3,64,68],["Fá",4,65,63],["Sol",5,67,58],null,null];
+  return `<details class="key-guide"${open?" open":""}><summary>Guia visual: da pauta ao teclado</summary>
+    <p>Procura, perto do meio do piano, um grupo de <strong>duas teclas pretas</strong>. A tecla branca imediatamente à esquerda desse grupo é o <strong>Dó central</strong>. Coloca aí o polegar da mão direita. As quatro teclas brancas seguintes são Ré, Mi, Fá e Sol.</p>
+    <svg viewBox="0 0 456 218" role="img" aria-label="Da esquerda para a direita na mão direita: Dó central, polegar; Ré, indicador; Mi, médio; Fá, anelar; Sol, mínimo. Cada símbolo da pauta está ligado à respetiva tecla branca." fill="#172522" focusable="false">
+      ${[28,38,48,58,68].map(y=>`<path d="M12 ${y}H444" fill="none" stroke="#172522"/>`).join("")}
+      <path d="${clefPath}" transform="translate(17 68) scale(.038 -.038)"/>
+      ${keys.map((entry,i)=>{
+        const x=12+i*54,c=x+27;
+        if(!entry)return `<rect x="${x}" y="114" width="54" height="96" rx="3" fill="#e1e8e2" stroke="#172522"/>`;
+        const [name,finger,pitch,y]=entry;
+        return `<g class="guide-target" data-guide-pitch="${pitch}">
+          <path d="M${c} ${y+9}V111" fill="none" stroke="#64756a" stroke-dasharray="3 3"/>
+          ${pitch===60?`<path d="M${c-11} ${y}h22" stroke="#172522"/>`:""}
+          <ellipse class="guide-note" cx="${c}" cy="${y}" rx="7" ry="4.4" transform="rotate(-18 ${c} ${y})"/>
+          <path d="M${c+6} ${y-1}v-27" stroke="#172522" stroke-width="1.4"/>
+          <rect class="guide-white" x="${x}" y="114" width="54" height="96" rx="3" stroke="#172522"/>
+          <text x="${c}" y="180" text-anchor="middle" font-size="14" font-weight="700">${name}</text>
+          <text x="${c}" y="199" text-anchor="middle" font-size="12">${finger}</text></g>`;
+      }).join("")}
+      ${[1,2,4,5,6].map(i=>`<rect x="${12+(i+1)*54-10}" y="114" width="20" height="48" rx="2" fill="#172522"/>`).join("")}
+    </svg>
+    <p>Os números indicam os dedos: <strong>1</strong> polegar, <strong>2</strong> indicador, <strong>3</strong> médio, <strong>4</strong> anelar e <strong>5</strong> mínimo. Em «Ouvir o excerto», a nota na partitura e a tecla no guia ficam realçadas à medida que a melodia toca.</p>
+  </details>`;
+}
+function score(open=true,guideOpen=false){
   return `<details${open?" open":""}><summary>Excerto de referência: «Pequena mensagem»</summary>
-    <p>Mão direita na posição de Dó: polegar no Dó central, indicador no Ré, dedo médio no Mi, anelar no Fá e mínimo no Sol. Cada nota dura um batimento, em 4/4.</p>
+    <p>Toca com a mão direita. Cada nota dura um batimento, em 4/4. Se ainda não sabes onde colocar a mão, começa pelo guia visual.</p>
+    ${keyboardGuide(guideOpen)}
     <div class="staff-frame">${staff(0,4,"staff-wide")}${staff(0,2,"staff-narrow")}${staff(2,2,"staff-narrow")}</div>
     <details class="note-support"><summary>Consultar nomes das notas e dedilhação</summary><ol>${bars.map((bar,i)=>`<li><strong>Compasso ${i+1}:</strong> ${bar.map(([note,f])=>`${note} (dedo ${f})`).join(" · ")}</li>`).join("")}</ol></details>
     <div class="row" style="margin-top:.65rem">${button("Ouvir o excerto","play","secondary")} ${button("Parar áudio","stop","secondary")}</div><p class="status" id="audioStatus" role="status"></p></details>`;
@@ -104,7 +137,7 @@ function render(focus=true){
   progress.innerHTML=["Preparar","Experimentar","Ajustar","Verificar"].map((s,i)=>`<li${i===Math.min(state.step,3)?' aria-current="step"':""}>${s}</li>`).join("");
   if(state.step===0)panel.innerHTML=heading("Preparar","Quanto tempo tens hoje?")+`<p class="lead">Escolhe um percurso. A meta é a mesma: tocar quatro compassos duas vezes, com pulsação regular e sem parar, e identificar a estratégia que te ajudou. Podes usar o excerto proposto ou quatro compassos de uma peça tua.</p>
     <div class="choices">${[[5,"Trabalhar uma dificuldade."],[10,"Trabalhar e consolidar."],[15,"Trabalhar e transferir a estratégia."]].map(([n,s])=>`<button class="choice" type="button" data-time="${n}"><strong>${n} minutos</strong><span>${s}</span></button>`).join("")}</div><p class="lead">Não há cronómetro, pontos nem penalizações. Se precisares, podes voltar atrás e experimentar outra pista.</p>`;
-  if(state.step===1)panel.innerHTML=heading("Experimentar","A primeira tentativa")+planLine()+`<blockquote>${story}</blockquote><p>Toca uma vez a um andamento confortável. Escolhe a dificuldade que mais afetou a continuidade. Se notaste as duas, começa por uma; se tocaste sem parar, experimenta uma pista que possas aplicar a outra passagem.</p>`+score()+`<div class="choices two"><button type="button" class="choice" data-clue="rhythm"><strong>Perdi a pulsação</strong><span>As notas começaram a acelerar ou a atrasar.</span></button><button type="button" class="choice" data-clue="crossing"><strong>Parei entre compassos</strong><span>Hesitei ao passar de um compasso para o seguinte.</span></button></div><div class="row">${button("Mudar de duração","home","secondary")}</div>`;
+  if(state.step===1)panel.innerHTML=heading("Experimentar","A primeira tentativa")+planLine()+`<blockquote>${story}</blockquote><p>Antes de tocar, consulta o guia para localizar as teclas de que precisas. Toca uma vez a um andamento confortável e escolhe a dificuldade que mais afetou a continuidade. Se notaste as duas, começa por uma; se tocaste sem parar, experimenta uma pista que possas aplicar a outra passagem.</p>`+score(true,true)+`<div class="choices two"><button type="button" class="choice" data-clue="rhythm"><strong>Perdi a pulsação</strong><span>As notas começaram a acelerar ou a atrasar.</span></button><button type="button" class="choice" data-clue="crossing"><strong>Parei entre compassos</strong><span>Hesitei ao passar de um compasso para o seguinte.</span></button></div><div class="row">${button("Mudar de duração","home","secondary")}</div>`;
   if(state.step===2){
     const c=clues[state.clue];
     panel.innerHTML=heading("Ajustar",c.title)+`<p class="lead">Trabalha apenas a dificuldade que escolheste. Se precisares, repete sem pressa.</p><ol class="steps">${c.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`+score()+`<div class="row">${button("Voltar a tocar os quatro compassos","assess")}${button("Escolher outra pista","mission","secondary")}</div>`;
